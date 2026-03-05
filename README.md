@@ -10,6 +10,23 @@ A minimalist Android app to clean up your media gallery. Swipe left to permanent
 - Real-time counter showing deleted, kept, and remaining photos
 - Paginated loading — handles galleries of any size without loading everything at once
 - Silent background deletion on Android 11+ via the `MANAGE_MEDIA` permission
+- **Filter by media type** — choose to review only photos, only videos, or both
+
+## Filter
+
+The filter bar at the top of the screen lets you narrow down what you review:
+
+| Filter | What it shows |
+|---|---|
+| All | Every photo and video in your gallery |
+| Photos | Images only (`image/*`) |
+| Videos | Videos only (`video/*`) |
+
+Changing the filter resets the current session and loads a fresh batch from the selected media type.
+
+| Keep | Delete |
+|---|---|
+| <img src="assets/keep.jpg" width="200"/> | <img src="assets/delete.jpg" width="200"/> |
 
 ## Tech Stack
 
