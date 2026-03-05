@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "delete-photo-app",
-    "slug": "delete-photo-app",
+    "name": "Swap to Delete",
+    "slug": "swap-to-delete",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "deletephotoapp",
+    "scheme": "swaptodelete",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -19,7 +19,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.swaptodelete"
     },
     "web": {
       "output": "static",
@@ -27,6 +28,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-media-library",
       [
         "expo-splash-screen",
         {
