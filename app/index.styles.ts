@@ -15,11 +15,31 @@ export const styles = StyleSheet.create({
   },
   header: {
     width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: 'column',
     alignItems: 'center',
     paddingHorizontal: 24,
-    paddingVertical: 12,
+    paddingTop: 4,
+    paddingBottom: 8,
+    gap: 4,
+  },
+  backBtn: {
+    alignSelf: 'flex-start',
+  },
+  backBtnText: {
+    color: '#aaa',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  appTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
   },
   statText: {
     color: '#aaa',
@@ -29,12 +49,6 @@ export const styles = StyleSheet.create({
   },
   statTextRight: {
     textAlign: 'right',
-  },
-  appTitle: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.5,
   },
   filterRow: {
     flexDirection: 'row',
@@ -110,5 +124,18 @@ export const styles = StyleSheet.create({
   doneText: {
     color: '#aaa',
     fontSize: 16,
+  },
+  donBackBtn: {
+    marginTop: 32,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: '#444',
+  },
+  doneBackBtnText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });

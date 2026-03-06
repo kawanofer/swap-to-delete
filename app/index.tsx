@@ -4,6 +4,7 @@ import * as MediaLibrary from 'expo-media-library';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AlbumPicker } from '../components/AlbumPicker';
 import { PermissionScreen } from '../components/PermissionScreen';
 import { MediaCard, MediaCardRef } from '../components/PhotoCard';
 import { useManageMediaPermission } from '../hooks/useManageMediaPermission';
@@ -20,12 +21,18 @@ const SIZE_FILTERS = [
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [minSizeBytes, setMinSizeBytes] = useState(0);
+  const [albumSelected, setAlbumSelected] = useState(false);
+  const [albumId, setAlbumId] = useState<string | undefined>(undefined);
   const [permission, requestPermission] = MediaLibrary.usePermissions({
     granularPermissions: ['photo', 'video'],
   });
   const { hasManageMedia, requestManageMedia } = useManageMediaPermission();
   const { status, currentPhoto, index, stats, handleDelete, handleKeep } =
-    useMediaLibrary(!!permission?.granted, minSizeBytes);
+    useMediaLibrary(
+      !!permission?.granted && !!hasManageMedia && albumSelected,
+      minSizeBytes,
+      albumId
+    );
   const cardRef = useRef<MediaCardRef>(null);
 
   if (!permission) return <View style={styles.center} />;
@@ -52,6 +59,20 @@ export default function HomeScreen() {
     );
   }
 
+  if (!albumSelected) {
+    return (
+      <AlbumPicker
+        onSelect={id => {
+          setAlbumId(id);
+          setAlbumSelected(true);
+          setMinSizeBytes(0);
+        }}
+        topInset={insets.top}
+        bottomInset={insets.bottom}
+      />
+    );
+  }
+
   if (status === 'loading') {
     return (
       <View style={styles.center}>
@@ -68,6 +89,15 @@ export default function HomeScreen() {
         <Text style={styles.doneText}>
           {stats.deleted} deleted · {stats.kept} kept
         </Text>
+        <TouchableOpacity
+          style={styles.donBackBtn}
+          onPress={() => {
+            setAlbumSelected(false);
+            setAlbumId(undefined);
+          }}
+        >
+          <Text style={styles.doneBackBtnText}>Choose another folder</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -80,11 +110,22 @@ export default function HomeScreen() {
       ]}
     >
       <View style={styles.header}>
-        <Text style={styles.statText}>🗑 {stats.deleted}</Text>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => {
+            setAlbumSelected(false);
+            setAlbumId(undefined);
+          }}
+        >
+          <Text style={styles.backBtnText}>‹ Back</Text>
+        </TouchableOpacity>
         <Text style={styles.appTitle}>Swap to Delete</Text>
-        <Text style={[styles.statText, styles.statTextRight]}>
-          ✓ {stats.kept}
-        </Text>
+        <View style={styles.statsRow}>
+          <Text style={styles.statText}>🗑 {stats.deleted}</Text>
+          <Text style={[styles.statText, styles.statTextRight]}>
+            ✓ {stats.kept}
+          </Text>
+        </View>
       </View>
 
       <View style={styles.filterRow}>

@@ -63,7 +63,8 @@ function reducer(state: State, action: Action): State {
 
 export function useMediaLibrary(
   permissionGranted: boolean,
-  minSizeBytes: number
+  minSizeBytes: number,
+  albumId?: string
 ) {
   const [{ status, photos, index, stats }, dispatch] = useReducer(
     reducer,
@@ -72,14 +73,19 @@ export function useMediaLibrary(
   const endCursorRef = useRef<string | undefined>(undefined);
   const hasNextPageRef = useRef(true);
   const minSizeBytesRef = useRef(minSizeBytes);
+  const albumIdRef = useRef(albumId);
 
   const loadPage = useCallback(async (after?: string) => {
-    const result = await MediaLibrary.getAssetsAsync({
+    const opts: MediaLibrary.AssetsOptions = {
       mediaType: ['photo', 'video'],
       first: PAGE_SIZE,
       after,
       sortBy: MediaLibrary.SortBy.creationTime,
-    });
+    };
+    if (albumIdRef.current) {
+      opts.album = albumIdRef.current;
+    }
+    const result = await MediaLibrary.getAssetsAsync(opts);
     endCursorRef.current = result.endCursor;
     hasNextPageRef.current = result.hasNextPage;
 
@@ -106,6 +112,7 @@ export function useMediaLibrary(
   useEffect(() => {
     if (!permissionGranted) return;
     minSizeBytesRef.current = minSizeBytes;
+    albumIdRef.current = albumId;
     endCursorRef.current = undefined;
     hasNextPageRef.current = true;
     dispatch({ type: 'LOAD_START' });
@@ -116,7 +123,7 @@ export function useMediaLibrary(
     return () => {
       cancelled = true;
     };
-  }, [permissionGranted, minSizeBytes, loadPage]);
+  }, [permissionGranted, minSizeBytes, albumId, loadPage]);
 
   const advance = useCallback(
     (nextIndex: number) => {

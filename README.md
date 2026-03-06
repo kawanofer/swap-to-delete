@@ -1,32 +1,40 @@
-# Swipe to delete
+# Swipe to Delete
 
-A minimalist Android app to clean up your media gallery. Swipe left to permanently delete a photo or video, swipe right to keep it — no hesitation, no folders, no clutter.
+A minimalist Android app to clean up your media gallery. Pick a folder, then swipe left to permanently delete a photo or video, or swipe right to keep it — fast, focused, and clutter-free.
 
 ## Features
 
+- **Folder picker** — browse all albums and choose which folder to review
 - Swipe left → permanently delete the photo or video from the device
 - Swipe right → keep it and move on
 - Tap the ✕ / ✓ buttons as an alternative to swiping
-- Real-time counter showing deleted, kept, and remaining photos
+- Real-time counter showing deleted and kept photos
+- **Size filter** — show only media above 1 MB, 5 MB, or 10 MB (resets when changing folder)
 - Paginated loading — handles galleries of any size without loading everything at once
 - Silent background deletion on Android 11+ via the `MANAGE_MEDIA` permission
-- **Filter by media type** — choose to review only photos, only videos, or both
 
-## Filter
+## Folder Picker
 
-The filter bar at the top of the screen lets you narrow down what you review:
+On launch (after permissions), the app shows a list of all albums on the device, including smart albums. Each row displays a thumbnail of the first asset and the item count. Tap any album to start reviewing it, or tap **All Photos** to review the entire gallery.
+
+A **‹ Back** button in the header returns to the folder picker at any time. When a session finishes, a **Choose another folder** button appears on the completion screen.
+
+## Size Filter
+
+The filter bar at the top of the swipe screen lets you skip small files:
 
 | Filter | What it shows |
 |---|---|
-| All | Every photo and video in your gallery |
-| Photos | Images only (`image/*`) |
-| Videos | Videos only (`video/*`) |
+| All | Every photo and video in the selected folder |
+| >1 MB | Media larger than 1 MB |
+| >5 MB | Media larger than 5 MB |
+| >10 MB | Media larger than 10 MB |
 
-Changing the filter resets the current session and loads a fresh batch from the selected media type.
+The filter resets to **All** whenever a new folder is selected.
 
-| Keep | Delete |
-|---|---|
-| <img src="assets/keep.jpg" width="200"/> | <img src="assets/delete.jpg" width="200"/> |
+| Folders | Delete | Keep |
+|---|---|---|
+| <img src="assets/swap_to_delete1.avif" width="200"/> | <img src="assets/swap_to_delete2.avif" width="200"/> | <img src="assets/swap_to_delete3.avif" width="200"/> |
 
 ## Tech Stack
 
@@ -47,6 +55,7 @@ app/
   index.tsx                 # Main screen — orchestrates state and renders UI
 
 components/
+  AlbumPicker.tsx           # Scrollable list of device albums with thumbnails
   PhotoCard.tsx             # Swipeable card with pan gesture, animation, and overlays
   PermissionScreen.tsx      # Reusable permission prompt (photo access / manage media)
 
@@ -107,7 +116,8 @@ The APK will be at `android/app/build/outputs/apk/release/app-release.apk`.
 ## First Launch
 
 1. **Grant media access** — the app requests `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO` to view your gallery.
-2. **Enable Auto-Delete** — the app opens the system *Media management* settings page. Toggle the switch for SwipeClean, then go back to the app. This is a one-time setup that allows silent deletion without a confirmation dialog on every swipe.
+2. **Enable Auto-Delete** — the app opens the system *Media management* settings page. Toggle the switch for Swipe to Delete, then go back to the app. This is a one-time setup that allows silent deletion without a confirmation dialog on every swipe.
+3. **Choose a folder** — pick any album or select *All Photos* to start reviewing.
 
 ## How It Works
 
