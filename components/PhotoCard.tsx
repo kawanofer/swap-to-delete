@@ -1,7 +1,8 @@
-import { forwardRef, useCallback, useImperativeHandle } from 'react';
+import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
 
 import { Image } from 'expo-image';
 import * as MediaLibrary from 'expo-media-library';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -17,6 +18,47 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { CARD_HEIGHT, CARD_WIDTH, SWIPE_THRESHOLD } from '../constants/layout';
 
 type Asset = MediaLibrary.Asset;
+
+interface VideoPlayerRef {
+  toggle: () => void;
+}
+
+const VideoPlayer = forwardRef<VideoPlayerRef, { uri: string }>(({ uri }, ref) => {
+  const player = useVideoPlayer({ uri }, p => {
+    p.loop = true;
+  });
+  const [playing, setPlaying] = useState(false);
+
+  const toggle = useCallback(() => {
+    if (player.playing) {
+      player.pause();
+      setPlaying(false);
+    } else {
+      player.play();
+      setPlaying(true);
+    }
+  }, [player]);
+
+  useImperativeHandle(ref, () => ({ toggle }), [toggle]);
+
+  return (
+    <>
+      <VideoView
+        player={player}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        nativeControls={false}
+      />
+      {!playing && (
+        <View style={styles.playButtonOverlay} pointerEvents="none">
+          <View style={styles.playButton}>
+            <Text style={styles.playButtonText}>▶</Text>
+          </View>
+        </View>
+      )}
+    </>
+  );
+});
 
 interface Props {
   photo: Asset;
@@ -34,6 +76,8 @@ export const MediaCard = forwardRef<MediaCardRef, Props>(
     const translateX = useSharedValue(0);
     const translateY = useSharedValue(0);
     const isAnimating = useSharedValue(false);
+    const videoRef = useRef<VideoPlayerRef>(null);
+    const isVideo = photo.mediaType === 'video';
 
     const animateOff = useCallback(
       (direction: 'left' | 'right') => {
@@ -53,6 +97,14 @@ export const MediaCard = forwardRef<MediaCardRef, Props>(
     );
 
     useImperativeHandle(ref, () => ({ swipe: animateOff }), [animateOff]);
+
+    const toggleVideo = useCallback(() => {
+      videoRef.current?.toggle();
+    }, []);
+
+    const tapGesture = Gesture.Tap().onEnd(() => {
+      scheduleOnRN(toggleVideo);
+    });
 
     const panGesture = Gesture.Pan()
       .onUpdate(e => {
@@ -107,21 +159,20 @@ export const MediaCard = forwardRef<MediaCardRef, Props>(
       ),
     }));
 
-    const isVideo = photo.mediaType === 'video';
+    const gesture = isVideo ? Gesture.Race(tapGesture, panGesture) : panGesture;
 
     return (
-      <GestureDetector gesture={panGesture}>
+      <GestureDetector gesture={gesture}>
         <Animated.View style={[styles.card, cardStyle]}>
-          <Image
-            source={{ uri: photo.uri }}
-            style={styles.image}
-            contentFit="cover"
-            transition={100}
-          />
-          {isVideo && (
-            <View style={styles.videoBadge}>
-              <Text style={styles.videoBadgeText}>▶ VIDEO</Text>
-            </View>
+          {isVideo ? (
+            <VideoPlayer ref={videoRef} uri={photo.uri} />
+          ) : (
+            <Image
+              source={{ uri: photo.uri }}
+              style={styles.image}
+              contentFit="cover"
+              transition={100}
+            />
           )}
           <Animated.View
             style={[styles.overlay, styles.deleteOverlay, deleteOverlayStyle]}
@@ -173,19 +224,22 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 4,
   },
-  videoBadge: {
-    position: 'absolute',
-    bottom: 12,
-    left: 12,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+  playButtonOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  videoBadgeText: {
+  playButton: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playButtonText: {
     color: '#fff',
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 1,
+    fontSize: 30,
+    marginLeft: 4,
   },
 });
