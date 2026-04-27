@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 
+import Constants from 'expo-constants';
 import * as MediaLibrary from 'expo-media-library';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AlbumPicker } from '../components/AlbumPicker';
@@ -9,7 +10,7 @@ import { PermissionScreen } from '../components/PermissionScreen';
 import { MediaCard, MediaCardRef } from '../components/PhotoCard';
 import { useManageMediaPermission } from '../hooks/useManageMediaPermission';
 import { useMediaLibrary } from '../hooks/usePhotoLibrary';
-import { styles } from './index.styles';
+import { styles } from '../styles/index.styles';
 
 const SIZE_FILTERS = [
   { label: 'All', value: 0 },
@@ -18,7 +19,34 @@ const SIZE_FILTERS = [
   { label: '>10 MB', value: 10_000_000 },
 ] as const;
 
-export default function HomeScreen() {
+// expo-media-library requires a development build on Android — Expo Go no longer
+// has the permissions needed to call getPermissionsAsync on Android.
+const IS_EXPO_GO = Constants.executionEnvironment === 'storeClient';
+
+function DevBuildRequired() {
+  const insets = useSafeAreaInsets();
+  return (
+    <PermissionScreen
+      message="This app requires a development build on Android. Expo Go no longer supports full media library access."
+      buttonLabel="View Setup Guide"
+      onPress={() =>
+        Linking.openURL(
+          'https://docs.expo.dev/develop/development-builds/create-a-build'
+        )
+      }
+      topInset={insets.top}
+    />
+  );
+}
+
+export default function IndexRoute() {
+  if (IS_EXPO_GO && Platform.OS === 'android') {
+    return <DevBuildRequired />;
+  }
+  return <HomeScreen />;
+}
+
+function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [minSizeBytes, setMinSizeBytes] = useState(0);
   const [albumSelected, setAlbumSelected] = useState(false);
